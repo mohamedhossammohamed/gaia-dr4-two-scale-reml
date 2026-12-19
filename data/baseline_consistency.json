@@ -1,0 +1,69 @@
+{
+ "ranks": {
+  "n_asteroids": 1846,
+  "n_transits": 84398,
+  "N": 168796,
+  "rank_local": 14768,
+  "rank_global": 847,
+  "nu": 153180,
+  "two_scale_rank_local": 14768,
+  "two_scale_rank_global": 847,
+  "two_scale_nu_one": 153180,
+  "exact_rank_match": true
+ },
+ "per_asteroid_sample_n": 7,
+ "per_asteroid_max_abs_diff": {
+  "W": 0.0,
+  "e_raw_whitened": 0.0,
+  "g_whitened": 0.0,
+  "A8_whitened": 0.0,
+  "Z": 0.0
+ },
+ "fit_comparison": {
+  "b_hat": {
+   "single": -3.34184335172398,
+   "two_scale_k1": -3.3423239199924955,
+   "abs": 0.00048056826851539114,
+   "rel": 0.00014378267337908712
+  },
+  "dy": {
+   "single": -0.8703431476531599,
+   "two_scale_k1": -0.8704301990180738,
+   "abs": 8.705136491393706e-05,
+   "rel": 0.00010000958722725738
+  },
+  "Id": {
+   "single": 0.26043804453137215,
+   "two_scale_k1": 0.26042664321417064,
+   "abs": 1.1401317201509276e-05,
+   "rel": 4.377938086823558e-05
+  },
+  "RSS_total": {
+   "single": 184866.40095855485,
+   "two_scale_k1": 184866.39955074395,
+   "abs": 0.001407810894306749,
+   "rel": 7.615288109293865e-09
+  }
+ },
+ "relative_tolerance": 0.001,
+ "within_tolerance": {
+  "b_hat": true,
+  "dy": true,
+  "Id": true,
+  "RSS_total": true
+ },
+ "condition_scaled_H": 2147557214.868795,
+ "rss_identity_two_scale_residual": 0.0,
+ "rss_correction": 2.908550461695995,
+ "rss_correction_fraction_of_rss_nuis": 1.573300873693228e-05,
+ "baseline_corrected": {
+  "b_hat": -3.34184335172398,
+  "s_b": 2.152661520042517,
+  "s2": 1.2068572983323858,
+  "RSS": 184866.40095855485,
+  "rss_nuis": 184869.30950901654,
+  "UL": 0.1989911710035437,
+  "nu": 153180,
+  "t95": 1.6448635745844469
+ }
+}

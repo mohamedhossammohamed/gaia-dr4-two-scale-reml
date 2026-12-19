@@ -1,0 +1,72 @@
+{
+ "definition": {
+  "base_whitening": "W0 rows = v_j^T / sqrt(lambda_j), j=0 precise (smaller eigenvalue), j=1 imprecise",
+  "two_scale_transform": "W_k row0 = W0 row0; W_k row1 = W0 row1 / kappa (tau_whitener)",
+  "equivalent_weights": "in standardized eigen-coordinates w_- = 1/s_-^2, w_+ = 1/s_+^2 = 1/(kappa^2 s_-^2); w_+/w_- = 1/kappa^2",
+  "scale_estimates": "s_- = sqrt(RSS/nu_two), s_+ = kappa*s_- (common weighted residual variance in W_k coordinates)",
+  "reprojection": "local 14,768 + global 847 nuisance columns and b are re-projected exactly at every kappa"
+ },
+ "single_scale_baseline": {
+  "s2": 1.2068572983323858,
+  "s": 1.098570570483474,
+  "b_hat": -3.34184335172398,
+  "s_b": 2.152661520042517,
+  "d2": 0.26043804453137215,
+  "UL_one": 0.1989911710035437,
+  "relative_weight_precise_axis": 1.0,
+  "relative_weight_imprecise_axis": 1.0
+ },
+ "REML_primary": {
+  "model": "REML_primary",
+  "kappa": 1.214417651561093,
+  "kappa_squared": 1.4748102324231602,
+  "nu_two": 153179,
+  "RSS": 146683.28279024968,
+  "s2_nu_two": 0.9575939442759757,
+  "s_minus": 0.9785672916442567,
+  "s_plus": 1.1883893922131175,
+  "s_minus_squared": 0.9575939442759757,
+  "s_plus_squared": 1.4122693475246628,
+  "relative_weight_precise_axis": 1.0,
+  "relative_weight_imprecise_axis": 0.6780533373144341,
+  "imprecise_axis_weight_reduction_pct": 32.194666268556595,
+  "absolute_weight_precise": 1.0442839639677202,
+  "absolute_weight_imprecise": 0.7080802268722589,
+  "absolute_weight_single_scale": 0.8285983781030138,
+  "absolute_precise_vs_single_pct": 26.03017234459173,
+  "absolute_imprecise_vs_single_pct": -14.544821039436284,
+  "coordinate_weight_sum_ratio_vs_single": 0.839026668657217,
+  "d2": 0.25934954521151,
+  "d2_vs_single_pct": -0.41794942894030074
+ },
+ "ML_comparator": {
+  "model": "ML_comparator",
+  "kappa": 1.3399133685510125,
+  "kappa_squared": 1.7953678352217215,
+  "nu_two": 153179,
+  "RSS": 132308.42589619884,
+  "s2_nu_two": 0.8637504220304274,
+  "s_minus": 0.929381741821103,
+  "s_plus": 1.2452910203533216,
+  "s_minus_squared": 0.8637504220304274,
+  "s_plus_squared": 1.5507497253726168,
+  "relative_weight_precise_axis": 1.0,
+  "relative_weight_imprecise_axis": 0.5569889247105196,
+  "imprecise_axis_weight_reduction_pct": 44.30110752894804,
+  "absolute_weight_precise": 1.1577418366399048,
+  "absolute_weight_imprecise": 0.6448493806824427,
+  "absolute_weight_single_scale": 0.8285983781030138,
+  "absolute_precise_vs_single_pct": 39.72291851336098,
+  "absolute_imprecise_vs_single_pct": -22.175881859827506,
+  "coordinate_weight_sum_ratio_vs_single": 0.7784944623552599,
+  "d2": 0.25892035760435306,
+  "d2_vs_single_pct": -0.582743941942121
+ },
+ "direct_transit_check": {
+  "file": "data/columns/source_-4283665206.npz",
+  "n_transits": 21,
+  "max_WCWT_minus_I": 6.076139591471019e-12,
+  "row0_unchanged": true,
+  "row1_scaled_by_1_over_kappa": true
+ }
+}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Heavy regenerable data caches (regenerated from ESA Gaia DR4 TAP + JPL DE440s)
+data/columns/
+data/columns_test/
+data/sample/*.parquet
+data/ephemeris/*.bsp
+data/two_scale_coverage_draws.npz

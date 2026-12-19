@@ -1,0 +1,41 @@
+{
+  "primary": {
+    "definition": "type=3 numbered asteroids satisfying accepted-transit cut; 14 consecutive blocks of 80 (numbers 1..1120) plus six pre-registered intervals: [8500,8560], [90000,90150], [100000,100214], [110000,110214], [120000,120214], [130000,130214]",
+    "blocks": [
+      [
+        1,
+        1120
+      ]
+    ],
+    "intervals": [
+      [
+        8500,
+        8560
+      ],
+      [
+        90000,
+        90150
+      ],
+      [
+        100000,
+        100214
+      ],
+      [
+        110000,
+        110214
+      ],
+      [
+        120000,
+        120214
+      ],
+      [
+        130000,
+        130214
+      ]
+    ],
+    "accepted_transit_rule": "astrometric_outcome_transit=1 AND astrometric_outcome_ccd=1 AND obs_rejected_by_fit='false'",
+    "per_asteroid_cut": ">=15 distinct accepted transits spanning >=900 days",
+    "pre_registered_utc": "2026-12-18T01:00:00Z",
+    "note": "Tsai (2026) queried 2,192 MPC numbers in 14 groups of 80 consecutive numbers plus six additional intervals, but did not publish the six intervals or full list. The 1..1120 part and choice of six 1072-number intervals are a pre-registered reconstruction; counts 1846 asteroids / 84,398 transits (pre-fit) vs published 1777 / 79,363; this deviation must be reported."
+  }
+}

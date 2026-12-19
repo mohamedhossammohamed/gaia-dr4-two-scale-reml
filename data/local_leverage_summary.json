@@ -1,0 +1,15 @@
+{
+ "floor_mas": 0.5,
+ "n_transits": 84398,
+ "rank_local": 14768,
+ "h_local_precise": 14600.534290553036,
+ "h_local_imprecise": 167.46570944697876,
+ "precise_leverage_fraction_pct": 98.8660230942107,
+ "imprecise_leverage_fraction_pct": 1.1339769057894011,
+ "fit_ms_precise": 0.7861899152574982,
+ "fit_ms_imprecise": 1.4042566534884027,
+ "dof_adjusted_ms_precise": 0.9506485055505617,
+ "dof_adjusted_ms_imprecise": 1.4070485725792974,
+ "dof_adjusted_kappa_approx": 1.2165908899346054,
+ "neyman_scott_approx_factor": 1.1077166348741876
+}

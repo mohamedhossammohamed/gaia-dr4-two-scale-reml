@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Scale Principal-Axis Noise Weighting in Gaia DR4 Asteroid Astrometry</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+<style>
+  :root {
+    --bg: #FCFBF9;
+    --surface: #FFFFFF;
+    --ink: #1A202C;
+    --ink-soft: #4A5568;
+    --muted: #718096;
+    --teal: #0F6E6E;
+    --teal-dark: #0B5555;
+    --teal-tint: #F0FAF9;
+    --rust: #9C4221;
+    --rust-tint: #FFFBF5;
+    --rust-border: #E2C6A6;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E0;
+    --serif: Georgia, "Charter", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 52px 24px 80px 24px;
+  }
+
+  header.hero {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 26px;
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4vw, 35px);
+    line-height: 1.2;
+    font-weight: 700;
+    margin: 0 0 14px 0;
+    color: #111827;
+    letter-spacing: -0.01em;
+  }
+  .byline {
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .byline strong { color: var(--ink); }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: #FFFFFF;
+    border: 1px solid var(--teal);
+  }
+  .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-secondary:hover { background: #F7FAFC; border-color: var(--ink-soft); }
+
+  .callout {
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 0 0 28px 0;
+    font-size: 15.2px;
+    line-height: 1.6;
+  }
+  .callout-scope {
+    background: var(--rust-tint);
+    border: 1px solid var(--rust-border);
+    border-left: 4px solid var(--rust);
+  }
+  .callout-title {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 6px;
+  }
+  .callout p { margin: 0 0 8px 0; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 26px 0 34px 0;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .metric-value {
+    font-family: var(--sans);
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-label {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-bottom: 5px;
+  }
+  .metric-desc {
+    font-family: var(--sans);
+    font-size: 12.8px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-size: 21px;
+    font-weight: 700;
+    color: #111827;
+    margin: 42px 0 14px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 24px 0 8px 0;
+  }
+  p { margin: 0 0 16px 0; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: #F1F5F9;
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1A202C;
+    color: #EDF2F7;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 16px 18px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 14px 0 20px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+  .eq-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 18px 0 20px 0;
+    overflow-x: auto;
+  }
+
+  figure {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 18px 14px 18px;
+    margin: 24px 0 28px 0;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto 12px auto;
+  }
+  figcaption {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  figcaption strong { color: var(--ink); }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 20px 0 26px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .table-caption {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .table-caption strong { color: var(--ink); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 13.2px;
+    line-height: 1.4;
+  }
+  thead th {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 8px 8px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .highlight-row td { background: var(--teal-tint); font-weight: 600; }
+  .sec-row td {
+    background: #F1F5F9;
+    font-weight: 700;
+    color: var(--ink);
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  details.appendix {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 26px 0 30px 0;
+  }
+  details.appendix summary {
+    font-family: var(--sans);
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--teal);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.appendix summary::after {
+    content: "+ Expand full table";
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  details.appendix[open] summary::after { content: "− Collapse"; }
+  details.appendix .table-wrap {
+    border: none;
+    padding: 12px 0 0 0;
+    margin: 0;
+  }
+
+  .author-note {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 30px 0;
+    font-size: 15px;
+    line-height: 1.58;
+  }
+  .refs {
+    font-size: 14.5px;
+    line-height: 1.58;
+    color: var(--ink-soft);
+    padding-left: 22px;
+    text-indent: -22px;
+  }
+  .refs p { margin-bottom: 8px; }
+  footer {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header class="hero">
+    <div class="eyebrow">Independent Technical Note &amp; Open-Source Companion</div>
+    <h1>Two-Scale Principal-Axis Noise Weighting in Gaia DR4 Asteroid Astrometry: Leverage Bias, Error-Floor Stability, and Cluster-Robust Neutrality</h1>
+    <div class="byline">
+      <strong>Mohammed Hossam Zahran</strong> (<code>mohamedhossammohamed</code>) &middot; December 2026 &middot; Examining Section S6.3 of Tsai (2026)
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="./two_scale_gaia_dr4_note.pdf">Download Technical Note (PDF)</a>
+      <a class="btn btn-secondary" href="#drop-in">Drop-In REML Script (<code>two_scale_reml.py</code>)</a>
+      <a class="btn btn-secondary" id="repo-link" href="https://github.com/mohamedhossammohamed/gaia-dr4-two-scale-reml">GitHub Repository</a>
+    </div>
+  </header>
+
+  <section class="callout callout-scope">
+    <div class="callout-title">Scope &amp; Public-Proxy Notice</div>
+    <p>This technical note investigates a specific statistical question raised in Section S6.3 of Yu-Dai Tsai (2026), <em>Constraints on the Radial Distribution of Dark Matter from Gaia DR4 Asteroid Orbits</em>: what happens when the two principal axes of each Gaia transit's 2D uncertainty ellipse receive separate noise scales (\(s_-, s_+\), ratio \(\kappa = s_+/s_-\)) rather than one shared isotropic scale? It is not a full research paper or a reproduction of Dr. Tsai's dark-matter limit.</p>
+    <p>Because Dr. Tsai's exact 2,192-target list, 300 CODES asteroid perturbers, and scratch orbit residuals are not yet public, this analysis uses a <strong>public Gaia DR4 proxy</strong> (1,846 numbered asteroids, 84,398 accepted transits, \(N = 168{,}796\), \(\nu_{\mathrm{one}} = 153{,}180\), 10-planet JPL DE440s + 1PN GR linearizations, 8 local + 847 global nuisance parameters, omitting 5 shared gravity terms: Ceres/Pallas/Vesta, solar \(J_2\), and smoothed belt ring).</p>
+    <p><strong>Explicit non-reproduction caveat:</strong> Because Gaia's pre-projected orbit residuals differ from Tsai's scratch integration, our internal single-scale baseline gives \(\hat{b} = -3.34 \pm 2.15\,\rho_*\) (opposite sign to Tsai's \(+4.83 \pm 2.48\,\rho_*\)). Relative upper-limit ratios near the zero-truncation boundary (\(\mathrm{UL}_{\mathrm{one}} = 0.199\,\rho_*\), \(\mathrm{UL}_{\mathrm{two}} = 0\), untruncated \(-0.033\,\rho_*\)) are boundary artifacts and are not used as primary estimands. Instead, we focus on <strong>design-level, scale-free properties</strong>—estimator bias, Gaussian precision \(s_b\), isotropic error-floor sensitivity, and cluster-robust variance—where remaining Fisher information (\(0.0399\%\) vs. Tsai's \(0.0411\%\)) and within-asteroid variance structure closely match the published geometry.</p>
+  </section>
+
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-value">98.87%</div>
+      <div class="metric-label">Along-Scan Local Leverage</div>
+      <div class="metric-desc">14,600.5 of 14,768 local orbit-fitting DOF sit on the precise axis, causing a +10.3% Neyman&ndash;Scott bias in profile ML that exact Harville REML eliminates (94.97% CI coverage).</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">+231% &rarr; +53%</div>
+      <div class="metric-label">Error-Floor Stabilization</div>
+      <div class="metric-desc">Across isotropic error floors (0&ndash;2 mas), single-scale Gaussian \(s_b\) inflates by +231% (1.54 &rarr; 5.10 \(\rho_*\)), while two-scale REML grows by only +53% (1.71 &rarr; 2.61 \(\rho_*\)).</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">~2.10 \(\rho_*\)</div>
+      <div class="metric-label">Cluster-Robust Neutrality</div>
+      <div class="metric-desc">Under two-way clustering by asteroid (1,846) and week (279), \(s_{b,\mathrm{CR}}\) is invariant across single-scale (2.107), REML (2.103), and ML (2.102).</div>
+    </div>
+  </section>
+
+  <h2>1. Asymmetric Along-Scan Leverage Bias &amp; Exact Harville REML</h2>
+  <p>Decomposing each transit's nominal 2&times;2 covariance \(\mathbf{C}_t = \mathbf{V}_t \operatorname{diag}(\lambda_{t,-}, \lambda_{t,+}) \mathbf{V}_t^\top\) (\(\lambda_{t,-} \le \lambda_{t,+}\)) defines a two-scale noise model \(\mathbf{\Sigma}_t(s_-, \kappa) = s_-^2 \mathbf{V}_t \operatorname{diag}(\lambda_{t,-}, \kappa^2 \lambda_{t,+}) \mathbf{V}_t^\top\). Because Gaia's along-scan (\(-\)) precision vastly exceeds its across-scan (\(+\)) precision, <strong>98.87%</strong> of local orbit-fitting degrees of freedom (14,600.53 of 14,768) are absorbed by the precise axis.</p>
+  <p>Standard profile maximum likelihood ignores this asymmetry and suffers a textbook Neyman&ndash;Scott upward bias of <strong>+10.3%</strong> (\(\sqrt{84{,}398 / (84{,}398 - 15{,}616)} \approx 1.108\)), estimating \(\hat{\kappa}_{\mathrm{ML}} = 1.1026\) under true \(\kappa = 1.0\) (0/2,048 95% CI coverage) and \(1.4785\) under \(\kappa = 1.3399\) (0/2,048 coverage). Exact Harville (1974) REML integrates out all 15,616 linear parameters via the three-block Schur-complement determinant and rebuilds every orthogonal projection from scratch at every \(\kappa\):</p>
+
+  <div class="eq-block">
+    $$-2 \ln L_{\mathrm{REML}}(\kappa) = \nu_{\mathrm{one}} \ln\!\left(\frac{\mathrm{RSS}_\kappa}{\nu_{\mathrm{one}}}\right) + \ln\left|\mathbf{X}_\kappa^\top \mathbf{X}_\kappa\right| + 2 N_+ \ln \kappa$$
+    $$\ln\left|\mathbf{X}_\kappa^\top \mathbf{X}_\kappa\right| = \sum_{a=1}^{1846} \ln\left|\mathbf{A}_{a,\kappa}^\top \mathbf{A}_{a,\kappa}\right| + \ln\left|\mathbf{H}_{\mathrm{glob},\kappa}\right| + \ln(d_\kappa^2)$$
+  </div>
+
+  <p>Across \(B = 2{,}048\) full-design Monte Carlo trials, exact Harville REML eliminates the bias completely (\(\text{mean} = 1.0001\) and \(1.3400\); 95% profile-CI coverage <strong>94.97%</strong> and <strong>94.87%</strong>). Adjusting raw post-fit axis mean squares (\(0.786 / 1.404\)) by local axis-specific leverage (\(n / (n - h_{\mathrm{loc}})\)) yields \(0.951 / 1.407\), whose square-root ratio (\(1.217\)) matches REML (\(\hat{\kappa}_{\mathrm{REML}} = 1.2144\), 95% CI \([1.2059, 1.2233]\)) and reconciles the DOF-adjusted diagnostic in Tsai S6.3 (\(\sim 1.0 / \sim 1.25\)).</p>
+
+  <figure>
+    <img src="./figures/fig2_mc_calibration.svg" alt="Monte Carlo calibration of REML versus profile ML">
+    <figcaption><strong>Figure 1.</strong> Full-design Monte Carlo calibration (\(B = 2{,}048\) trials). (a) Profile ML exhibits a +10.3% Neyman&ndash;Scott bias and 0.00% 95% profile-CI coverage; exact Harville REML is unbiased with 94.97% and 94.87% coverage. (b) At \(b_{\mathrm{true}} = 5\,\rho_*\), single-scale Student-<em>t</em> over-covers at 97.46% under \(\kappa = 1.34\), while REML restores nominal 94.73% coverage.</figcaption>
+  </figure>
+
+  <h2>2. Precision Gain, Calibration, &amp; Error-Floor Stabilization</h2>
+  <p>At the nominal 0.5 mas floor, REML down-weights the imprecise axis by \(1/\hat{\kappa}^2 = 0.678\) (\(-32.2\%\)), leaving residualized Fisher information \(d^2\) virtually unchanged (\(0.2604 \to 0.2593\), \(-0.42\%\)) while lowering Gaussian \(s_b\) by <strong>&minus;10.74%</strong> (\(2.153 \to 1.922\,\rho_*\)) by preventing excess across-scan variance from inflating the along-scan scale. Applied to Tsai's published S6.3 ratio (\(\sim 1.0 / \sim 1.25\)), the same mechanism predicts a modest <strong>&minus;5% to &minus;6%</strong> shift in Gaussian \(s_b\).</p>
+  <p>Across an isotropic error-floor sweep \(\{0.0, 0.5, 1.0, 2.0\}\) mas, \(\hat{\kappa}_{\mathrm{REML}}\) rises monotonically (\(0.814 \to 1.215 \to 1.702 \to 2.544\)) because an isotropic floor swamps the precise axis while barely affecting the imprecise axis. Single-scale \(s_b\) inflates by <strong>+231%</strong> (\(1.543 \to 5.100\,\rho_*\)), whereas two-scale REML \(s_b\) grows by only <strong>+53%</strong> (\(1.706 \to 2.608\,\rho_*\)).</p>
+
+  <figure>
+    <img src="./figures/fig1_floor_sweep.svg" alt="Error floor sweep across 0 to 2 mas">
+    <figcaption><strong>Figure 2.</strong> Isotropic error-floor sweep across \(\{0.0, 0.5, 1.0, 2.0\}\) mas. (a) Profile ML retains a constant \(1.103\times\) upward leverage bias above exact Harville REML across all floors. (b) Two-scale REML shields Gaussian \(s_b\) from arbitrary floor inflation (+53% vs. +231% single-scale).</figcaption>
+  </figure>
+
+  <h2>3. Two-Way Cluster-Robust Neutrality (Practical Takeaway)</h2>
+  <p>Under Cameron&ndash;Gelbach&ndash;Miller (2011) two-way clustering by asteroid (\(G_a = 1{,}846\)) and observing week (\(G_w = 279\)), \(s_{b,\mathrm{CR}}\) remains essentially invariant at <strong>~2.10 \(\rho_*\)</strong> across all three models: <strong>2.107</strong> (single-scale), <strong>2.103</strong> (REML), and <strong>2.102</strong> (ML). Under REML, the asteroid-clustered variance inflation ratio relative to Gaussian expectation is <strong>1.224</strong> (+10.6% SE), closely matching Tsai Section S6.5's <strong>1.240</strong> (+11.4% SE). In the single-scale fit, excess across-scan variance had accidentally masked that within-asteroid correlation (0.977).</p>
+  <p><strong>Practical conclusion:</strong> Two-scale REML sharpens idealized Gaussian calibration and shields \(s_b\) from arbitrary isotropic error floors, but yields <strong>zero net precision gain once correlated asteroid- and week-level systematics are accounted for</strong>&mdash;a reassuring result for Tsai's single-scale baseline.</p>
+
+  <figure>
+    <img src="./figures/fig3_cluster_neutrality.svg" alt="Two-way cluster-robust neutrality and asteroid variance ratio">
+    <figcaption><strong>Figure 3.</strong> Two-way cluster-robust neutrality at the 0.5 mas floor. (a) Gaussian \(s_b\) drops by &minus;10.74% under REML, but two-way cluster-robust \(s_{b,\mathrm{CR}}\) stays invariant at ~2.10 \(\rho_*\). (b) REML recovers an asteroid-cluster variance inflation ratio of 1.224 (+10.6% SE), matching Tsai Section S6.5 (1.240, +11.4% SE).</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <div class="table-caption"><strong>Table 1.</strong> Nominal 0.5 mas floor summary on the Gaia DR4 proxy (\(N = 168{,}796\), \(\nu_{\mathrm{one}} = 153{,}180\), \(\nu_{\mathrm{two}} = 153{,}179\)).</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">\(\hat{\kappa}\) [95% CI]</th>
+          <th class="num">\(\hat{s}_- / \hat{s}_+\)</th>
+          <th class="num">\(d^2\)</th>
+          <th class="num">\(\hat{b}\;(\rho_*)\)</th>
+          <th class="num">Gaussian \(s_b\)</th>
+          <th class="num">Two-Way \(s_{b,\mathrm{CR}}\)</th>
+          <th class="num">Untrunc. UB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Single-scale</td>
+          <td class="num">1.0000 (fixed)</td>
+          <td class="num">1.099 / 1.099</td>
+          <td class="num">0.2604</td>
+          <td class="num">&minus;3.342</td>
+          <td class="num">2.153</td>
+          <td class="num">2.107</td>
+          <td class="num">+0.199</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Two-scale REML</td>
+          <td class="num">1.2144 [1.2059, 1.2233]</td>
+          <td class="num">0.979 / 1.188</td>
+          <td class="num">0.2593</td>
+          <td class="num">&minus;3.194</td>
+          <td class="num">1.922 (&minus;10.74%)</td>
+          <td class="num">2.103 (&minus;0.21%)</td>
+          <td class="num">&minus;0.033</td>
+        </tr>
+        <tr>
+          <td>Two-scale ML (biased)</td>
+          <td class="num">1.3399 [1.3310, 1.3492]</td>
+          <td class="num">0.929 / 1.245</td>
+          <td class="num">0.2589</td>
+          <td class="num">&minus;3.132</td>
+          <td class="num">1.826 (&minus;15.15%)</td>
+          <td class="num">2.102 (&minus;0.25%)</td>
+          <td class="num">&minus;0.128</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Numerical Conditioning &amp; Complete Sensitivity Appendix</h2>
+  <p>The scaled 847&times;847 global normal-equation Gram matrix has \(\operatorname{cond}(\mathbf{H}_{\mathrm{scaled}}) \approx 2.15 \times 10^9\), driven by degeneracies between EMB initial-state corrections and linear frame-spin modes. Cross-checking via unsquared Tall-Skinny QR (\(\operatorname{cond}(\mathbf{R}_{\mathrm{scaled}}) \approx 4.63 \times 10^4\)) confirms agreement to \(1.4\times 10^{-4}\)&ndash;\(3.3\times 10^{-4}\) relative error in \(\hat{b}\) and \(7.6\times 10^{-9}\)&ndash;\(2.1\times 10^{-8}\) relative error in \(\mathrm{RSS}\).</p>
+
+  <details class="appendix">
+    <summary>Appendix Table: Complete Sensitivity Grid (Floors, Top-10 Removal, Cluster-Robust, Student-t)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Model</th>
+            <th class="num">\(\hat{\kappa}\)</th>
+            <th class="num">\(\hat{b}\;(\rho_*)\)</th>
+            <th class="num">\(s_b\;(\rho_*)\)</th>
+            <th class="num">Untrunc. UB</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sec-row"><td colspan="7">Isotropic Error-Floor Sweep</td></tr>
+          <tr><td>0.0 mas</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;3.925</td><td class="num">1.543</td><td class="num">&minus;1.388</td><td>\(d^2 = 0.7295\)</td></tr>
+          <tr class="highlight-row"><td>0.0 mas</td><td>Two-scale REML</td><td class="num">0.814</td><td class="num">&minus;4.023</td><td class="num">1.706</td><td class="num">&minus;1.217</td><td>95% CI [0.809, 0.820]</td></tr>
+          <tr><td>0.0 mas</td><td>Two-scale ML</td><td class="num">0.898</td><td class="num">&minus;3.973</td><td class="num">1.622</td><td class="num">&minus;1.306</td><td>95% CI [0.892, 0.905]</td></tr>
+          <tr><td>0.5 mas</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;3.342</td><td class="num">2.153</td><td class="num">+0.199</td><td>\(d^2 = 0.2604\)</td></tr>
+          <tr class="highlight-row"><td>0.5 mas</td><td>Two-scale REML</td><td class="num">1.214</td><td class="num">&minus;3.194</td><td class="num">1.922</td><td class="num">&minus;0.033</td><td>95% CI [1.206, 1.223]</td></tr>
+          <tr><td>0.5 mas</td><td>Two-scale ML</td><td class="num">1.340</td><td class="num">&minus;3.132</td><td class="num">1.826</td><td class="num">&minus;0.128</td><td>95% CI [1.331, 1.349]</td></tr>
+          <tr><td>1.0 mas</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;3.967</td><td class="num">3.097</td><td class="num">+1.127</td><td>\(d^2 = 0.1035\)</td></tr>
+          <tr class="highlight-row"><td>1.0 mas</td><td>Two-scale REML</td><td class="num">1.702</td><td class="num">&minus;3.318</td><td class="num">2.187</td><td class="num">+0.279</td><td>95% CI [1.690, 1.714]</td></tr>
+          <tr><td>1.0 mas</td><td>Two-scale ML</td><td class="num">1.877</td><td class="num">&minus;3.241</td><td class="num">2.080</td><td class="num">+0.180</td><td>95% CI [1.864, 1.890]</td></tr>
+          <tr><td>2.0 mas</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;4.787</td><td class="num">5.100</td><td class="num">+3.602</td><td>\(d^2 = 0.0332\)</td></tr>
+          <tr class="highlight-row"><td>2.0 mas</td><td>Two-scale REML</td><td class="num">2.544</td><td class="num">&minus;3.001</td><td class="num">2.608</td><td class="num">+1.289</td><td>95% CI [2.526, 2.562]</td></tr>
+          <tr><td>2.0 mas</td><td>Two-scale ML</td><td class="num">2.806</td><td class="num">&minus;2.904</td><td class="num">2.480</td><td class="num">+1.176</td><td>95% CI [2.787, 2.825]</td></tr>
+
+          <tr class="sec-row"><td colspan="7">Top-10 \(|z_a|\) Asteroid Removal (1,836 asteroids; \(N = 167{,}680\))</td></tr>
+          <tr><td>Top-10 removed</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;3.126</td><td class="num">2.155</td><td class="num">+0.419</td><td>\(d^2 = 0.2589\)</td></tr>
+          <tr class="highlight-row"><td>Top-10 removed</td><td>Two-scale REML</td><td class="num">1.218</td><td class="num">&minus;3.003</td><td class="num">1.920</td><td class="num">+0.155</td><td>95% CI [1.210, 1.227]</td></tr>
+          <tr><td>Top-10 removed</td><td>Two-scale ML</td><td class="num">1.344</td><td class="num">&minus;2.955</td><td class="num">1.825</td><td class="num">+0.046</td><td>95% CI [1.335, 1.354]</td></tr>
+
+          <tr class="sec-row"><td colspan="7">Two-Way Cluster-Robust Sandwich (\(G_a = 1{,}846\), \(G_w = 279\); \(G_{\min}\)-corrected)</td></tr>
+          <tr><td>Two-way CR</td><td>Single-scale</td><td class="num">1.000</td><td class="num">&minus;3.342</td><td class="num">2.107</td><td class="num">+0.135</td><td>\(M_a=0.307, M_w=0.175, M_{aw}=0.182\)</td></tr>
+          <tr class="highlight-row"><td>Two-way CR</td><td>Two-scale REML</td><td class="num">1.214</td><td class="num">&minus;3.193</td><td class="num">2.103</td><td class="num">+0.277</td><td>\(M_a=0.304, M_w=0.173, M_{aw}=0.181\)</td></tr>
+          <tr><td>Two-way CR</td><td>Two-scale ML</td><td class="num">1.340</td><td class="num">&minus;3.132</td><td class="num">2.102</td><td class="num">+0.337</td><td>\(M_a=0.303, M_w=0.172, M_{aw}=0.180\)</td></tr>
+
+          <tr class="sec-row"><td colspan="7">Student-t (df = 5) Pseudo-Likelihood Check</td></tr>
+          <tr><td>Student-\(t_5\)</td><td>Two-scale \(t_5\)</td><td class="num">1.414</td><td class="num">&minus;3.102</td><td class="num">1.834</td><td class="num">&minus;0.086</td><td>\(\hat{s}_-=0.722, \hat{s}_+=1.021\)</td></tr>
+          <tr><td>Gaussian same \(\kappa_t\)</td><td>Comparator</td><td class="num">1.414</td><td class="num">&minus;3.102</td><td class="num">1.780</td><td class="num">&minus;0.174</td><td>Same weights, Gaussian SE</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <h2 id="drop-in">5. Drop-In REML Tool (<code>two_scale_reml.py</code>)</h2>
+  <p>The companion repository includes a standalone, NumPy-only module (<code>two_scale_reml.py</code>) implementing exact Harville REML with both scaled normal-equation and Tall-Skinny QR solvers for any block-diagonal local + shared global astrometric linear system:</p>
+  <pre><code>python3 two_scale_reml.py --self-test</code></pre>
+  <p id="repository">The self-test verifies the principal-axis \(V^\top e\) projection to \(7\times 10^{-18}\), exact dense QR closure across four \(\kappa\) values to \(1.6\times 10^{-13}\), TSQR equivalence, and synthetic \(\kappa\) / \(b\) recovery.</p>
+
+  <div class="author-note">
+    <strong>Author &amp; AI-Assistance Note.</strong> Mirroring Section 12 of Tsai (2026), the study design, statistical verification criteria, and audit oversight were directed by Mohammed Hossam Zahran. Pipeline implementation, sensitivity runs, and numerical checks were assisted by AI coding agents and independently cross-checked via dense QR/SVD closure, Tall-Skinny QR conditioning checks, and \(B = 2{,}048\) full-design Monte Carlo simulations.
+  </div>
+
+  <h2>References</h2>
+  <div class="refs">
+    <p>Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2011). Robust inference with multiway clustering. <em>Journal of Business &amp; Economic Statistics</em>, 29(2), 238&ndash;249.</p>
+    <p>Gaia Collaboration (2026). <em>Gaia Data Release 4: Solar System Observations Archive</em>. ESA Gaia Archive (TAP).</p>
+    <p>Harville, D. A. (1974). Bayesian inference for variance components using only error contrasts. <em>Biometrika</em>, 61(2), 383&ndash;385.</p>
+    <p>Park, R. S., Folkner, W. M., Williams, J. G., &amp; Boggs, D. H. (2021). The JPL Planetary and Lunar Ephemerides DE440 and DE441. <em>The Astronomical Journal</em>, 161(3), 105.</p>
+    <p>Tsai, Y.-D. (2026). <em>Constraints on the Radial Distribution of Dark Matter from Gaia DR4 Asteroid Orbits</em>. Sections S6.3, S6.5, and 12.</p>
+  </div>
+
+  <footer>
+    Mohammed Hossam Zahran (<code>mohamedhossammohamed</code>) &middot; MIT License &middot; All statistics trace directly to committed artifacts in <code>data/</code>.
+  </footer>
+
+</main>
+</body>
+</html>
